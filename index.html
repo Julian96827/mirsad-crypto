@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مرصاد — مراقبة العملات الرقمية</title>
+  <meta name="description" content="منصة عربية تفاعلية لمراقبة أسعار العملات الرقمية والرسوم البيانية وإدارة المحفظة وتنبيهات الأسعار." />
+  <meta property="og:title" content="مرصاد — مراقبة العملات الرقمية" />
+  <meta property="og:description" content="منصة عربية تفاعلية لمراقبة أسعار العملات الرقمية والرسوم البيانية وإدارة المحفظة وتنبيهات الأسعار." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f8fb;
+      --content: #f6f8fb;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --border: #dfe5ee;
+      --card-border: #e9eef5;
+      --foreground: #0f172a;
+      --muted-foreground: #5c6b82;
+      --placeholder: #8a97ab;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #edf2f7;
+      --secondary-foreground: #0f172a;
+      --accent: #0f766e;
+      --link: #0f766e;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #2563eb;
+      --chart-3: #d97706;
+      --chart-4: #dc2626;
+      --chart-5: #0891b2;
+      --chart-6: #db2777;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --content: #0b1120;
+      --card: #111827;
+      --sidebar: #111827;
+      --border: #243044;
+      --card-border: #1b2537;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #14b8a6;
+      --link: #2dd4bf;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #14b8a6;
+      --chart-2: #3b82f6;
+      --chart-3: #f59e0b;
+      --chart-4: #ef4444;
+      --chart-5: #06b6d4;
+      --chart-6: #ec4899;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes flashUp {
+      0% { background-color: color-mix(in srgb, var(--success) 20%, transparent); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashDown {
+      0% { background-color: color-mix(in srgb, var(--error) 20%, transparent); }
+      100% { background-color: transparent; }
+    }
+    .flash-up { animation: flashUp 0.9s ease-out; }
+    .flash-down { animation: flashDown 0.9s ease-out; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: toastIn 0.25s ease-out; }
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(2px);
+    }
+    .row-item:hover {
+      background-color: color-mix(in srgb, var(--secondary) 60%, transparent);
+    }
+    .row-selected {
+      background-color: color-mix(in srgb, var(--secondary) 40%, transparent);
+    }
+    .badge-success {
+      background-color: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+    }
+  </style>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('mirsad_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between gap-3 py-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 17l5-5 4 4 9-9" />
+              <path d="M16 7h5v5" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold leading-tight truncate">مرصاد</h1>
+            <p class="text-xs text-[var(--muted-foreground)] hidden sm:block leading-tight">مراقبة أسواق العملات الرقمية</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="sr-only" for="currencySelect">العملة</label>
+          <select id="currencySelect" class="h-9 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="USD" selected>USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="MAD">MAD (د.م.)</option>
+          </select>
+
+          <button id="themeToggleBtn" type="button" class="h-9 w-9 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] flex items-center justify-center transition-colors shrink-0" aria-label="تبديل الوضع الفاتح والداكن" title="تبديل المظهر">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+
+          <button id="toggleLiveBtn" type="button" class="h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-2 transition-colors whitespace-nowrap" aria-pressed="true">
+            <span id="liveDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span id="liveLabel" class="hidden sm:inline">تحديث مباشر</span>
+            <span class="sm:hidden">مباشر</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="التنقل الرئيسي" class="flex items-center gap-1 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-t border-[var(--card-border)]">
+        <button data-tab="markets" class="nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors">الأسواق</button>
+        <button data-tab="watchlist" class="nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors">المفضلة <span id="watchlistCount" class="text-xs text-[var(--muted-foreground)] mr-1 tabular-nums"></span></button>
+        <button data-tab="portfolio" class="nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors">المحفظة</button>
+        <button data-tab="alerts" class="nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors">التنبيهات <span id="alertsCount" class="text-xs text-[var(--muted-foreground)] mr-1 tabular-nums"></span></button>
+        <button data-tab="converter" class="nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors">المحوّل</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Subtle Demo Notice -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
+      <div class="flex items-center gap-2">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>بيانات الأسعار محاكاة تفاعلية لحظية للعرض والتجربة — يمكنك إيقافها أو تشغيلها من الأعلى.</span>
+      </div>
+      <span id="lastUpdatedText" class="tabular-nums shrink-0" dir="ltr">--:--:--</span>
+    </div>
+
+    <!-- Global Market KPI Strip -->
+    <section aria-label="ملخص السوق العالمي" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">إجمالي القيمة السوقية</div>
+        <div class="flex items-baseline justify-between gap-2">
+          <span id="kpiMarketCap" class="text-lg sm:text-xl font-bold tabular-nums" dir="ltr">$0</span>
+          <span id="kpiMarketCapChange" class="text-xs font-semibold tabular-nums" dir="ltr">+0.00%</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">مقارنةً بآخر 24 ساعة</div>
+      </article>
+
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">حجم التداول (24 ساعة)</div>
+        <div class="flex items-baseline justify-between gap-2">
+          <span id="kpiVolume" class="text-lg sm:text-xl font-bold tabular-nums" dir="ltr">$0</span>
+          <span id="kpiVolumeRatio" class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums" dir="ltr">0.0%</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">نسبة السيولة إلى القيمة السوقية</div>
+      </article>
+
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">هيمنة بيتكوين (BTC)</div>
+        <div class="flex items-baseline justify-between gap-2">
+          <span id="kpiBtcDom" class="text-lg sm:text-xl font-bold tabular-nums" dir="ltr">0.0%</span>
+          <span id="kpiEthDom" class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums" dir="ltr">ETH 0.0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden mt-2 flex">
+          <div id="domBarBtc" class="h-full bg-[var(--chart-1)]" style="width: 55%"></div>
+          <div id="domBarEth" class="h-full bg-[var(--chart-2)]" style="width: 15%"></div>
+        </div>
+      </article>
+
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-[var(--muted-foreground)] mb-1">مؤشر الخوف والطمع</div>
+          <div id="kpiFgiValue" class="text-lg sm:text-xl font-bold tabular-nums" dir="ltr">64 / 100</div>
+          <div id="kpiFgiLabel" class="text-xs font-semibold text-[var(--success)] mt-0.5">طمع</div>
+        </div>
+        <svg id="fgiGauge" width="68" height="44" viewBox="0 0 68 44" aria-hidden="true" class="shrink-0">
+          <path d="M 8 38 A 26 26 0 0 1 60 38" fill="none" stroke="var(--secondary)" stroke-width="7" stroke-linecap="round" />
+          <path id="fgiArc" d="M 8 38 A 26 26 0 0 1 60 38" fill="none" stroke="var(--success)" stroke-width="7" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="30" />
+        </svg>
+      </article>
+    </section>
+
+    <!-- VIEW: MARKETS -->
+    <section id="view-markets" class="space-y-5">
+      <!-- Chart + Movers -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Main Interactive Chart -->
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col gap-3 min-w-0">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="chartCoinIcon" class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-sm"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="chartCoinName" class="text-base sm:text-lg font-bold truncate">بيتكوين</h2>
+                  <span id="chartCoinSymbol" class="text-xs font-semibold text-[var(--muted-foreground)] px-2 py-0.5 rounded bg-[var(--secondary)]" dir="ltr">BTC</span>
+                  <button id="chartFavBtn" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--warning)] transition-colors p-1" aria-label="إضافة للمفضلة"></button>
+                </div>
+                <div class="flex items-baseline gap-2.5 mt-0.5 flex-wrap" dir="ltr">
+                  <span id="chartCoinPrice" class="text-xl sm:text-2xl font-bold tabular-nums">$0.00</span>
+                  <span id="chartCoinChange" class="text-sm font-semibold tabular-nums">+0.00%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]" role="group" aria-label="نوع الرسم البياني">
+                <button id="chartTypeLine" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">خطي</button>
+                <button id="chartTypeCandle" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">شموع</button>
+              </div>
+              <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]" role="group" aria-label="الإطار الزمني">
+                <button data-tf="1H" class="tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">1س</button>
+                <button data-tf="24H" class="tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">24س</button>
+                <button data-tf="7D" class="tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">7أ</button>
+                <button data-tf="30D" class="tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">30ي</button>
+                <button data-tf="1Y" class="tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">سنة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72">
+            <canvas id="mainChart" class="w-full h-full block cursor-crosshair"></canvas>
+            <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 z-10 bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs shadow-sm space-y-0.5" dir="ltr"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--card-border)] text-xs">
+            <div>
+              <div class="text-[var(--muted-foreground)]">أعلى سعر في الفترة</div>
+              <div id="statHigh" class="font-semibold tabular-nums mt-0.5" dir="ltr">—</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">أدنى سعر في الفترة</div>
+              <div id="statLow" class="font-semibold tabular-nums mt-0.5" dir="ltr">—</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">القيمة السوقية</div>
+              <div id="statMcap" class="font-semibold tabular-nums mt-0.5" dir="ltr">—</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">حجم التداول 24س</div>
+              <div id="statVol" class="font-semibold tabular-nums mt-0.5" dir="ltr">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Movers Panel -->
+        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col gap-4 min-w-0">
+          <div>
+            <h3 class="text-sm font-bold mb-2.5 flex items-center justify-between">
+              <span>أكبر الرابحين (24س)</span>
+              <span class="text-xs font-normal text-[var(--muted-foreground)]">اضغط للعرض</span>
+            </h3>
+            <div id="topGainersList" class="space-y-1.5"></div>
+          </div>
+
+          <div class="border-t border-[var(--card-border)] pt-3.5">
+            <h3 class="text-sm font-bold mb-2.5">أكبر الخاسرين (24س)</h3>
+            <div id="topLosersList" class="space-y-1.5"></div>
+          </div>
+
+          <div class="mt-auto border-t border-[var(--card-border)] pt-3 flex items-center justify-between text-xs">
+            <span class="text-[var(--muted-foreground)]">اتجاه السوق الحالي</span>
+            <span id="marketBreadth" class="font-semibold tabular-nums">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Table Controls + Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative w-full sm:w-72">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="ابحث باسم العملة أو الرمز..." class="w-full h-9 pr-9 pl-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+            <button data-cat="all" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">الكل</button>
+            <button data-cat="layer1" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">طبقة أولى</button>
+            <button data-cat="defi" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">تمويل لامركزي</button>
+            <button data-cat="layer2" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">طبقة ثانية</button>
+            <button data-cat="payments" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">مدفوعات</button>
+            <button data-cat="meme" class="cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors">ميم</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse min-w-[740px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] bg-[var(--background)]">
+                <th class="py-3 px-3 text-right font-medium w-10"></th>
+                <th class="py-3 px-3 text-right font-medium w-12">
+                  <button data-sort="rank" class="sort-btn hover:text-[var(--foreground)] transition-colors">#</button>
+                </th>
+                <th class="py-3 px-3 text-right font-medium">العملة</th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="price" class="sort-btn hover:text-[var(--foreground)] transition-colors">السعر</button>
+                </th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="change1h" class="sort-btn hover:text-[var(--foreground)] transition-colors">1س</button>
+                </th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="change24h" class="sort-btn hover:text-[var(--foreground)] transition-colors">24س</button>
+                </th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="change7d" class="sort-btn hover:text-[var(--foreground)] transition-colors">7أ</button>
+                </th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="mcap" class="sort-btn hover:text-[var(--foreground)] transition-colors">القيمة السوقية</button>
+                </th>
+                <th class="py-3 px-3 text-left font-medium">
+                  <button data-sort="vol24h" class="sort-btn hover:text-[var(--foreground)] transition-colors">حجم التداول</button>
+                </th>
+                <th class="py-3 px-3 text-center font-medium w-28">آخر 7 أيام</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+        <div id="emptyMarketState" class="hidden p-10 text-center text-sm text-[var(--muted-foreground)]">
+          لا توجد عملات مطابقة للبحث أو التصنيف المحدد.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: WATCHLIST -->
+    <section id="view-watchlist" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold">قائمة المفضلة</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">تابع عملاتك الرقمية المختارة عن كثب في مكان واحد.</p>
+        </div>
+        <button id="goMarketsFromWatchlist" type="button" class="h-9 px-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">تصفح جميع العملات</button>
+      </div>
+      <div id="watchlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <div id="emptyWatchlistState" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-10 text-center space-y-2">
+        <div class="text-sm font-semibold">قائمة المفضلة فارغة حالياً</div>
+        <p class="text-xs text-[var(--muted-foreground)]">اضغط على أيقونة النجمة بجانب أي عملة في جدول الأسواق لإضافتها هنا.</p>
+      </div>
+    </section>
+
+    <!-- VIEW: PORTFOLIO -->
+    <section id="view-portfolio" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">متتبع المحفظة</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">أضف حيازاتك لمتابعة القيمة الإجمالية والربح/الخسارة والتوزيع النسبي.</p>
+        </div>
+        <button id="openAddHoldingBtn" type="button" class="h-9 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity">
+          + إضافة عملة للمحفظة
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)] mb-1">القيمة الإجمالية للمحفظة</div>
+          <div id="pfTotalValue" class="text-xl font-bold tabular-nums" dir="ltr">$0.00</div>
+        </article>
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)] mb-1">إجمالي الربح / الخسارة</div>
+          <div class="flex items-baseline gap-2" dir="ltr">
+            <span id="pfTotalPnl" class="text-xl font-bold tabular-nums">$0.00</span>
+            <span id="pfTotalPnlPct" class="text-xs font-semibold tabular-nums">0.00%</span>
+          </div>
+        </article>
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)] mb-1">أفضل أداء</div>
+          <div id="pfBestAsset" class="text-base font-bold">—</div>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col items-center gap-4">
+          <h3 class="text-sm font-bold self-start">توزيع الأصول</h3>
+          <div class="w-48 h-48 relative">
+            <canvas id="donutChart" class="w-full h-full block"></canvas>
+          </div>
+          <div id="donutLegend" class="w-full space-y-2 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="p-4 border-b border-[var(--card-border)]">
+            <h3 class="text-sm font-bold">الأصول المملوكة</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse min-w-[560px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] bg-[var(--background)]">
+                  <th class="py-2.5 px-4 text-right font-medium">العملة</th>
+                  <th class="py-2.5 px-3 text-left font-medium">الكمية</th>
+                  <th class="py-2.5 px-3 text-left font-medium">متوسط الشراء</th>
+                  <th class="py-2.5 px-3 text-left font-medium">القيمة الحالية</th>
+                  <th class="py-2.5 px-3 text-left font-medium">الربح / الخسارة</th>
+                  <th class="py-2.5 px-3 text-center font-medium w-16">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="portfolioTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+            </table>
+          </div>
+          <div id="emptyPortfolioState" class="hidden p-10 text-center text-sm text-[var(--muted-foreground)]">
+            محفظتك فارغة. اضغط على "إضافة عملة للمحفظة" للبدء.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ALERTS -->
+    <section id="view-alerts" class="hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-bold">تنبيهات الأسعار</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">أنشئ تنبيهات تلقائية لتصلك إشعارات فورية داخل الصفحة عند وصول العملة للسعر المستهدف.</p>
+      </div>
+
+      <form id="alertForm" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-4">
+          <label for="alertCoin" class="block text-xs text-[var(--muted-foreground)] mb-1">العملة</label>
+          <select id="alertCoin" class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm"></select>
+        </div>
+        <div class="sm:col-span-3">
+          <label for="alertCondition" class="block text-xs text-[var(--muted-foreground)] mb-1">الشرط</label>
+          <select id="alertCondition" class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm">
+            <option value="above">يرتفع فوق</option>
+            <option value="below">ينخفض دون</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label for="alertTarget" class="block text-xs text-[var(--muted-foreground)] mb-1">السعر المستهدف (<span id="alertCurrencyUnit">USD</span>)</label>
+          <input id="alertTarget" type="number" step="any" min="0" required placeholder="مثال: 98000" class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm tabular-nums" dir="ltr" />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full h-9 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity">إضافة تنبيه</button>
+        </div>
+      </form>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="divide-y divide-[var(--card-border)]" id="alertsList"></div>
+        <div id="emptyAlertsState" class="hidden p-10 text-center text-sm text-[var(--muted-foreground)]">
+          لا توجد تنبيهات نشطة حالياً.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: CONVERTER -->
+    <section id="view-converter" class="hidden space-y-4">
+      <div class="max-w-xl mx-auto space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">محوّل العملات الرقمية</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">حوّل فوراً بين العملات الرقمية أو إلى الدولار الأمريكي واليورو والدرهم المغربي.</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="space-y-1.5">
+            <label for="convAmount" class="block text-xs text-[var(--muted-foreground)]">المبلغ</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input id="convAmount" type="number" step="any" min="0" value="1" class="sm:col-span-7 h-11 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-base font-semibold tabular-nums" dir="ltr" />
+              <select id="convFrom" class="sm:col-span-5 h-11 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-medium"></select>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" data-preset="0.1" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition-colors tabular-nums" dir="ltr">0.1</button>
+              <button type="button" data-preset="1" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition-colors tabular-nums" dir="ltr">1</button>
+              <button type="button" data-preset="10" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition-colors tabular-nums" dir="ltr">10</button>
+              <button type="button" data-preset="100" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition-colors tabular-nums" dir="ltr">100</button>
+              <button type="button" data-preset="1000" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--secondary)] transition-colors tabular-nums" dir="ltr">1,000</button>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <button id="convSwapBtn" type="button" class="w-10 h-10 rounded-full border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center justify-center transition-colors" aria-label="تبديل العملتين">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="convTo" class="block text-xs text-[var(--muted-foreground)]">القيمة المحوّلة</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div id="convResult" class="sm:col-span-7 h-11 px-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)] flex items-center text-base font-bold tabular-nums overflow-x-auto" dir="ltr">0</div>
+              <select id="convTo" class="sm:col-span-5 h-11 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-medium"></select>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex items-center justify-between gap-2 flex-wrap">
+            <span>سعر الصرف الفوري</span>
+            <span id="convRateText" class="font-semibold text-[var(--foreground)] tabular-nums" dir="ltr">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Coin Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalCoinTitle">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="modalCoinIcon" class="w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-bold text-sm"></div>
+          <div>
+            <h2 id="modalCoinTitle" class="text-lg font-bold leading-tight"></h2>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="modalCoinSymbol" class="text-xs text-[var(--muted-foreground)]" dir="ltr"></span>
+              <span id="modalCoinRank" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium"></span>
+            </div>
+          </div>
+        </div>
+        <button id="closeDetailModal" type="button" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] transition-colors" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-baseline gap-3" dir="ltr">
+        <span id="modalCoinPrice" class="text-2xl font-bold tabular-nums"></span>
+        <span id="modalCoinChange" class="text-sm font-semibold tabular-nums"></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">القيمة السوقية</div>
+          <div id="modalMcap" class="font-semibold text-sm tabular-nums mt-0.5" dir="ltr"></div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">حجم التداول 24س</div>
+          <div id="modalVol" class="font-semibold text-sm tabular-nums mt-0.5" dir="ltr"></div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">تغير ساعة</div>
+          <div id="modal1h" class="font-semibold text-sm tabular-nums mt-0.5" dir="ltr"></div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">تغير 7 أيام</div>
+          <div id="modal7d" class="font-semibold text-sm tabular-nums mt-0.5" dir="ltr"></div>
+        </div>
+      </div>
+
+      <div id="modalSupplyWrap" class="space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-[var(--muted-foreground)]">المعروض المتداول</span>
+          <span id="modalSupplyText" class="font-semibold tabular-nums" dir="ltr"></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="modalSupplyBar" class="h-full bg-[var(--primary)] rounded-full"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button id="modalViewChartBtn" type="button" class="flex-1 h-9 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity">عرض المخطط الكامل</button>
+        <button id="modalAddAlertBtn" type="button" class="h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors">إضافة تنبيه</button>
+        <button id="modalFavBtn" type="button" class="h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium transition-colors"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Holding Modal -->
+  <div id="holdingModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="holdingModalTitle">
+    <form id="holdingForm" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="holdingModalTitle" class="text-base font-bold">إضافة عملة للمحفظة</h2>
+        <button id="closeHoldingModal" type="button" class="p-1 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)]" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="holdCoin" class="block text-xs text-[var(--muted-foreground)] mb-1">العملة</label>
+          <select id="holdCoin" class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm"></select>
+        </div>
+        <div>
+          <label for="holdAmount" class="block text-xs text-[var(--muted-foreground)] mb-1">الكمية</label>
+          <input id="holdAmount" type="number" step="any" min="0.000001" required placeholder="مثال: 0.25" class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm tabular-nums" dir="ltr" />
+        </div>
+        <div>
+          <label for="holdBuyPrice" class="block text-xs text-[var(--muted-foreground)] mb-1">متوسط سعر الشراء (USD)</label>
+          <input id="holdBuyPrice" type="number" step="any" min="0" required class="w-full h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm tabular-nums" dir="ltr" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">حفظ في المحفظة</button>
+        <button id="cancelHoldingBtn" type="button" class="h-9 px-4 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)]">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (() => {
+      // ============================
+      // Configuration & Data Model
+      // ============================
+      const FX_RATES = {
+        USD: { rate: 1, symbol: '$', label: 'USD', suffix: false },
+        EUR: { rate: 0.92, symbol: '€', label: 'EUR', suffix: false },
+        MAD: { rate: 9.85, symbol: 'د.م.', label: 'MAD', suffix: true }
+      };
+
+      const CATEGORY_LABELS = {
+        layer1: 'طبقة أولى',
+        defi: 'تمويل لامركزي',
+        layer2: 'طبقة ثانية',
+        payments: 'مدفوعات',
+        meme: 'ميم'
+      };
+
+      const INITIAL_COINS = [
+        { id: 'btc', rank: 1, nameAr: 'بيتكوين', nameEn: 'Bitcoin', symbol: 'BTC', price: 96420, change1h: 0.42, change24h: 2.84, change7d: 7.12, vol24h: 38.4e9, supply: 19.8e6, maxSupply: 21e6, category: 'layer1', color: '#F7931A', glyph: '₿' },
+        { id: 'eth', rank: 2, nameAr: 'إيثريوم', nameEn: 'Ethereum', symbol: 'ETH', price: 3420, change1h: 0.18, change24h: 1.95, change7d: 4.80, vol24h: 19.2e9, supply: 120.4e6, maxSupply: null, category: 'layer1', color: '#627EEA', glyph: 'Ξ' },
+        { id: 'sol', rank: 3, nameAr: 'سولانا', nameEn: 'Solana', symbol: 'SOL', price: 218.5, change1h: 1.15, change24h: 6.42, change7d: 14.3, vol24h: 6.8e9, supply: 478e6, maxSupply: null, category: 'layer1', color: '#14B8A6', glyph: 'S' },
+        { id: 'bnb', rank: 4, nameAr: 'بي إن بي', nameEn: 'BNB', symbol: 'BNB', price: 684.2, change1h: -0.14, change24h: 1.12, change7d: 3.45, vol24h: 2.1e9, supply: 144e6, maxSupply: 200e6, category: 'layer1', color: '#EAB308', glyph: 'B' },
+        { id: 'xrp', rank: 5, nameAr: 'ريبل', nameEn: 'XRP', symbol: 'XRP', price: 2.34, change1h: 0.65, change24h: 4.21, change7d: 11.8, vol24h: 5.4e9, supply: 57.2e9, maxSupply: 100e9, category: 'payments', color: '#3B82F6', glyph: 'X' },
+        { id: 'ada', rank: 6, nameAr: 'كاردانو', nameEn: 'Cardano', symbol: 'ADA', price: 0.94, change1h: -0.35, change24h: -1.48, change7d: 2.15, vol24h: 1.1e9, supply: 35.1e9, maxSupply: 45e9, category: 'layer1', color: '#2563EB', glyph: 'A' },
+        { id: 'doge', rank: 7, nameAr: 'دوجكوين', nameEn: 'Dogecoin', symbol: 'DOGE', price: 0.365, change1h: 0.91, change24h: -2.35, change7d: 5.42, vol24h: 2.9e9, supply: 147e9, maxSupply: null, category: 'meme', color: '#CA8A04', glyph: 'Ð' },
+        { id: 'avax', rank: 8, nameAr: 'أفالانش', nameEn: 'Avalanche', symbol: 'AVAX', price: 42.8, change1h: 0.31, change24h: 3.12, change7d: -0.84, vol24h: 820e6, supply: 409e6, maxSupply: 720e6, category: 'layer1', color: '#EF4444', glyph: 'Λ' },
+        { id: 'link', rank: 9, nameAr: 'تشين لينك', nameEn: 'Chainlink', symbol: 'LINK', price: 24.6, change1h: 0.54, change24h: 5.28, change7d: 12.1, vol24h: 1.05e9, supply: 626e6, maxSupply: 1e9, category: 'defi', color: '#375BD2', glyph: '⬡' },
+        { id: 'dot', rank: 10, nameAr: 'بولكادوت', nameEn: 'Polkadot', symbol: 'DOT', price: 7.82, change1h: -0.22, change24h: -3.14, change7d: -4.2, vol24h: 390e6, supply: 1.52e9, maxSupply: null, category: 'layer1', color: '#EC4899', glyph: '●' },
+        { id: 'uni', rank: 11, nameAr: 'يونيسواب', nameEn: 'Uniswap', symbol: 'UNI', price: 14.35, change1h: 0.77, change24h: 3.85, change7d: 8.65, vol24h: 540e6, supply: 600e6, maxSupply: 1e9, category: 'defi', color: '#DB2777', glyph: 'U' },
+        { id: 'ltc', rank: 12, nameAr: 'لايتكوين', nameEn: 'Litecoin', symbol: 'LTC', price: 109.4, change1h: 0.08, change24h: 0.92, change7d: 4.11, vol24h: 680e6, supply: 75.3e6, maxSupply: 84e6, category: 'payments', color: '#64748B', glyph: 'Ł' },
+        { id: 'arb', rank: 13, nameAr: 'أربيتروم', nameEn: 'Arbitrum', symbol: 'ARB', price: 0.89, change1h: -0.46, change24h: -2.91, change7d: -1.5, vol24h: 460e6, supply: 4.1e9, maxSupply: 10e9, category: 'layer2', color: '#0EA5E9', glyph: 'Δ' },
+        { id: 'op', rank: 14, nameAr: 'أوبتيميزم', nameEn: 'Optimism', symbol: 'OP', price: 2.18, change1h: 0.29, change24h: 2.41, change7d: 6.32, vol24h: 310e6, supply: 1.35e9, maxSupply: 4.29e9, category: 'layer2', color: '#DC2626', glyph: 'O' },
+        { id: 'sui', rank: 15, nameAr: 'سوي', nameEn: 'Sui', symbol: 'SUI', price: 4.12, change1h: 1.42, change24h: 8.75, change7d: 19.4, vol24h: 1.72e9, supply: 2.92e9, maxSupply: 10e9, category: 'layer1', color: '#0284C7', glyph: '◈' },
+        { id: 'aave', rank: 16, nameAr: 'آفي', nameEn: 'Aave', symbol: 'AAVE', price: 312.0, change1h: 0.61, change24h: 4.65, change7d: 9.8, vol24h: 495e6, supply: 15.0e6, maxSupply: 16e6, category: 'defi', color: '#0D9488', glyph: 'Å' }
+      ];
+
+      // Deterministic pseudo-random helper for stable initial series
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function generateHistory(basePrice, changePct, points, seed, volScale) {
+        const rand = seededRand(seed);
+        const startPrice = basePrice / (1 + changePct / 100);
+        const arr = [];
+        let cur = startPrice;
+        for (let i = 0; i < points; i++) {
+          const progress = i / (points - 1);
+          const target = startPrice + (basePrice - startPrice) * progress;
+          const noise = (rand() - 0.5) * basePrice * volScale;
+          cur = cur * 0.6 + (target + noise) * 0.4;
+          const open = i === 0 ? startPrice : arr[i - 1].close;
+          const close = i === points - 1 ? basePrice : Math.max(basePrice * 0.1, cur);
+          const spread = Math.abs(close - open) + basePrice * volScale * (0.25 + rand() * 0.6);
+          const high = Math.max(open, close) + spread * rand() * 0.7;
+          const low = Math.max(basePrice * 0.05, Math.min(open, close) - spread * rand() * 0.7);
+          const vol = (0.4 + rand() * 1.1);
+          arr.push({ open, high, low, close, vol });
+        }
+        return arr;
+      }
+
+      // Initialize coins with market cap & historical series
+      const coins = INITIAL_COINS.map((c, idx) => {
+        const mcap = c.price * c.supply;
+        return {
+          ...c,
+          mcap,
+          flash: '',
+          history: {
+            '1H': generateHistory(c.price, c.change1h, 36, idx * 97 + 11, 0.004),
+            '24H': generateHistory(c.price, c.change24h, 48, idx * 97 + 23, 0.015),
+            '7D': generateHistory(c.price, c.change7d, 42, idx * 97 + 37, 0.032),
+            '30D': generateHistory(c.price, c.change7d * 2.1, 45, idx * 97 + 53, 0.065),
+            '1Y': generateHistory(c.price, c.change7d * 5.2 + 12, 52, idx * 97 + 71, 0.12)
+          }
+        };
+      });
+
+      // LocalStorage state
+      function loadLS(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      }
+      function saveLS(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      const state = {
+        activeTab: 'markets',
+        currency: loadLS('mirsad_currency', 'USD'),
+        isLive: true,
+        selectedCoinId: 'btc',
+        timeframe: '24H',
+        chartType: 'line',
+        search: '',
+        category: 'all',
+        sortKey: 'rank',
+        sortDir: 'asc',
+        watchlist: loadLS('mirsad_watchlist', ['btc', 'eth', 'sol', 'link']),
+        portfolio: loadLS('mirsad_portfolio', [
+          { id: 'h1', coinId: 'btc', amount: 0.18, buyPrice: 82400 },
+          { id: 'h2', coinId: 'eth', amount: 2.4, buyPrice: 3150 },
+          { id: 'h3', coinId: 'sol', amount: 18, buyPrice: 172 },
+          { id: 'h4', coinId: 'link', amount: 95, buyPrice: 19.5 }
+        ]),
+        alerts: loadLS('mirsad_alerts', [
+          { id: 'a1', coinId: 'btc', condition: 'above', targetUsd: 97000, triggered: false },
+          { id: 'a2', coinId: 'sol', condition: 'below', targetUsd: 210, triggered: false }
+        ]),
+        modalCoinId: null,
+        chartHoverIdx: -1
+      };
+
+      // ============================
+      // Formatting Helpers
+      // ============================
+      function getCoin(id) {
+        return coins.find(c => c.id === id);
+      }
+
+      function formatPrice(usdVal, currency = state.currency) {
+        const fx = FX_RATES[currency] || FX_RATES.USD;
+        const val = usdVal * fx.rate;
+        let digits = 2;
+        if (val >= 1000) digits = 2;
+        else if (val >= 10) digits = 2;
+        else if (val >= 1) digits = 3;
+        else digits = 4;
+        const numStr = val.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        return fx.suffix ? `${numStr} ${fx.symbol}` : `${fx.symbol}${numStr}`;
+      }
+
+      function formatCompact(usdVal, currency = state.currency) {
+        const fx = FX_RATES[currency] || FX_RATES.USD;
+        const val = usdVal * fx.rate;
+        let out = '';
+        if (val >= 1e12) out = `${(val / 1e12).toFixed(2)}T`;
+        else if (val >= 1e9) out = `${(val / 1e9).toFixed(2)}B`;
+        else if (val >= 1e6) out = `${(val / 1e6).toFixed(1)}M`;
+        else out = val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        return fx.suffix ? `${out} ${fx.symbol}` : `${fx.symbol}${out}`;
+      }
+
+      function formatPct(val) {
+        const sign = val > 0 ? '+' : '';
+        return `${sign}${val.toFixed(2)}%`;
+      }
+
+      function pctClass(val) {
+        return val >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]';
+      }
+
+      function getCssVar(name, fallback) {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      }
+
+      function starSvg(filled) {
+        return filled
+          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="var(--warning)" stroke="var(--warning)" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const accent = type === 'success' ? 'var(--success)' : type === 'warning' ? 'var(--warning)' : 'var(--primary)';
+        el.className = 'toast-enter pointer-events-auto bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 shadow-md text-xs flex items-center gap-2.5';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${accent}"></span><span>${msg}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3800);
+      }
+
+      function coinBadgeStyle(coin) {
+        return `background: color-mix(in srgb, ${coin.color} 18%, transparent); color: ${coin.color}; border: 1px solid color-mix(in srgb, ${coin.color} 32%, transparent);`;
+      }
+
+      function sparklineSvg(coin) {
+        const data = coin.history['7D'];
+        const vals = data.map(d => d.close);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const range = max - min || 1;
+        const w = 96, h = 28, pad = 2;
+        const pts = vals.map((v, i) => {
+          const x = pad + (i / (vals.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((v - min) / range) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const color = coin.change7d >= 0 ? 'var(--success)' : 'var(--error)';
+        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="inline-block" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+      }
+
+      // ============================
+      // Rendering Functions
+      // ============================
+      function renderKpis() {
+        const totalMcap = coins.reduce((sum, c) => sum + c.mcap, 0);
+        const totalVol = coins.reduce((sum, c) => sum + c.vol24h, 0);
+        const weightedChange = coins.reduce((sum, c) => sum + c.change24h * c.mcap, 0) / totalMcap;
+        const btc = getCoin('btc');
+        const eth = getCoin('eth');
+        const btcDom = (btc.mcap / totalMcap) * 100;
+        const ethDom = (eth.mcap / totalMcap) * 100;
+
+        document.getElementById('kpiMarketCap').textContent = formatCompact(totalMcap);
+        const mcEl = document.getElementById('kpiMarketCapChange');
+        mcEl.textContent = formatPct(weightedChange);
+        mcEl.className = `text-xs font-semibold tabular-nums ${pctClass(weightedChange)}`;
+
+        document.getElementById('kpiVolume').textContent = formatCompact(totalVol);
+        document.getElementById('kpiVolumeRatio').textContent = `${((totalVol / totalMcap) * 100).toFixed(2)}%`;
+
+        document.getElementById('kpiBtcDom').textContent = `${btcDom.toFixed(1)}%`;
+        document.getElementById('kpiEthDom').textContent = `ETH ${ethDom.toFixed(1)}%`;
+        document.getElementById('domBarBtc').style.width = `${btcDom.toFixed(1)}%`;
+        document.getElementById('domBarEth').style.width = `${ethDom.toFixed(1)}%`;
+
+        // Fear & Greed derived from market breadth
+        const fgi = Math.round(Math.max(15, Math.min(92, 54 + weightedChange * 3.8)));
+        const fgiLabel = fgi >= 75 ? 'طمع شديد' : fgi >= 55 ? 'طمع' : fgi >= 45 ? 'محايد' : fgi >= 25 ? 'خوف' : 'خوف شديد';
+        const fgiColor = fgi >= 55 ? 'var(--success)' : fgi >= 45 ? 'var(--warning)' : 'var(--error)';
+        document.getElementById('kpiFgiValue').textContent = `${fgi} / 100`;
+        const fgiLblEl = document.getElementById('kpiFgiLabel');
+        fgiLblEl.textContent = fgiLabel;
+        fgiLblEl.style.color = fgiColor;
+        const arc = document.getElementById('fgiArc');
+        arc.setAttribute('stroke', fgiColor);
+        const totalLen = 82;
+        arc.setAttribute('stroke-dashoffset', (totalLen * (1 - fgi / 100)).toFixed(1));
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `nav-tab shrink-0 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+            active
+              ? 'border-[var(--primary)] text-[var(--foreground)] font-semibold'
+              : 'border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+          }`;
+        });
+        ['markets', 'watchlist', 'portfolio', 'alerts', 'converter'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== state.activeTab);
+        });
+        document.getElementById('watchlistCount').textContent = state.watchlist.length ? `(${state.watchlist.length})` : '';
+        const activeAlerts = state.alerts.filter(a => !a.triggered).length;
+        document.getElementById('alertsCount').textContent = activeAlerts ? `(${activeAlerts})` : '';
+      }
+
+      function renderMovers() {
+        const sorted = [...coins].sort((a, b) => b.change24h - a.change24h);
+        const gainers = sorted.slice(0, 3);
+        const losers = sorted.slice(-3).reverse();
+
+        const renderItem = (c) => `
+          <button type="button" data-select-coin="${c.id}" class="mover-btn w-full flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-[var(--secondary)] transition-colors text-right">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="${coinBadgeStyle(c)}">${c.glyph}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">${c.nameAr}</div>
+                <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${c.symbol}</div>
+              </div>
+            </div>
+            <div class="text-left shrink-0" dir="ltr">
+              <div class="text-xs font-semibold tabular-nums">${formatPrice(c.price)}</div>
+              <div class="text-xs font-semibold tabular-nums ${pctClass(c.change24h)}">${formatPct(c.change24h)}</div>
+            </div>
+          </button>`;
+
+        document.getElementById('topGainersList').innerHTML = gainers.map(renderItem).join('');
+        document.getElementById('topLosersList').innerHTML = losers.map(renderItem).join('');
+
+        const greenCount = coins.filter(c => c.change24h >= 0).length;
+        document.getElementById('marketBreadth').innerHTML = `<span class="text-[var(--success)]">${greenCount} صاعدة</span> / <span class="text-[var(--error)]">${coins.length - greenCount} هابطة</span>`;
+      }
+
+      function renderChartHeaderAndStats() {
+        const coin = getCoin(state.selectedCoinId);
+        if (!coin) return;
+        const icon = document.getElementById('chartCoinIcon');
+        icon.setAttribute('style', coinBadgeStyle(coin));
+        icon.textContent = coin.glyph;
+        document.getElementById('chartCoinName').textContent = coin.nameAr;
+        document.getElementById('chartCoinSymbol').textContent = coin.symbol;
+        document.getElementById('chartCoinPrice').textContent = formatPrice(coin.price);
+        const tfChange = state.timeframe === '1H' ? coin.change1h : state.timeframe === '7D' ? coin.change7d : coin.change24h;
+        const series = coin.history[state.timeframe];
+        const calcChange = ((series[series.length - 1].close - series[0].open) / series[0].open) * 100;
+        const showChg = (state.timeframe === '30D' || state.timeframe === '1Y') ? calcChange : tfChange;
+        const chgEl = document.getElementById('chartCoinChange');
+        chgEl.textContent = formatPct(showChg);
+        chgEl.className = `text-sm font-semibold tabular-nums ${pctClass(showChg)}`;
+
+        const isFav = state.watchlist.includes(coin.id);
+        document.getElementById('chartFavBtn').innerHTML = starSvg(isFav);
+
+        // Chart controls styling
+        const lineBtn = document.getElementById('chartTypeLine');
+        const candleBtn = document.getElementById('chartTypeCandle');
+        lineBtn.className = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.chartType === 'line' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        candleBtn.className = `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${state.chartType === 'candle' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          const act = b.dataset.tf === state.timeframe;
+          b.className = `tf-btn px-2 py-1 rounded-md text-xs font-medium transition-colors ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        });
+
+        const high = Math.max(...series.map(d => d.high));
+        const low = Math.min(...series.map(d => d.low));
+        document.getElementById('statHigh').textContent = formatPrice(high);
+        document.getElementById('statLow').textContent = formatPrice(low);
+        document.getElementById('statMcap').textContent = formatCompact(coin.mcap);
+        document.getElementById('statVol').textContent = formatCompact(coin.vol24h);
+      }
+
+      function drawMainChart() {
+        const canvas = document.getElementById('mainChart');
+        if (!canvas || canvas.offsetParent === null) return;
+        const coin = getCoin(state.selectedCoinId);
+        if (!coin) return;
+        const series = coin.history[state.timeframe];
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(160, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const padLeft = 10, padRight = 64, padTop = 14, padBottom = 26;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const minVal = Math.min(...series.map(d => state.chartType === 'candle' ? d.low : d.close));
+        const maxVal = Math.max(...series.map(d => state.chartType === 'candle' ? d.high : d.close));
+        const padRange = (maxVal - minVal) * 0.08 || maxVal * 0.02 || 1;
+        const lo = minVal - padRange;
+        const hi = maxVal + padRange;
+        const range = hi - lo;
+
+        const gridColor = getCssVar('--card-border', '#e2e8f0');
+        const textColor = getCssVar('--muted-foreground', '#64748b');
+        const successColor = getCssVar('--success', '#16a34a');
+        const errorColor = getCssVar('--error', '#dc2626');
+        const fgColor = getCssVar('--foreground', '#0f172a');
+
+        const isUp = series[series.length - 1].close >= series[0].open;
+        const strokeColor = isUp ? successColor : errorColor;
+
+        // Horizontal gridlines & Y labels
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = textColor;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const y = padTop + (i / steps) * plotH;
+          const v = hi - (i / steps) * range;
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const fxVal = v * FX_RATES[state.currency].rate;
+          const lbl = fxVal >= 1000 ? fxVal.toLocaleString('en-US', { maximumFractionDigits: 0 })
+            : fxVal >= 10 ? fxVal.toFixed(1)
+            : fxVal.toFixed(3);
+          ctx.fillText(lbl, w - padRight + 8, y);
+        }
+
+        const xAt = (i) => padLeft + (i / Math.max(1, series.length - 1)) * plotW;
+        const yAt = (v) => padTop + (1 - (v - lo) / range) * plotH;
+
+        // Volume bars along bottom
+        const maxVol = Math.max(...series.map(d => d.vol));
+        const barW = Math.max(2, plotW / series.length - 2);
+        series.forEach((d, i) => {
+          const x = xAt(i);
+          const vh = (d.vol / maxVol) * (plotH * 0.16);
+          ctx.fillStyle = d.close >= d.open ? successColor : errorColor;
+          ctx.globalAlpha = 0.14;
+          ctx.fillRect(x - barW / 2, padTop + plotH - vh, barW, vh);
+        });
+        ctx.globalAlpha = 1;
+
+        if (state.chartType === 'line') {
+          ctx.beginPath();
+          series.forEach((d, i) => {
+            const x = xAt(i), y = yAt(d.close);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.2;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          ctx.lineTo(xAt(series.length - 1), padTop + plotH);
+          ctx.lineTo(xAt(0), padTop + plotH);
+          ctx.closePath();
+          ctx.fillStyle = strokeColor;
+          ctx.globalAlpha = 0.14;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        } else {
+          // Candlesticks
+          const cw = Math.max(3, Math.min(10, (plotW / series.length) * 0.65));
+          series.forEach((d, i) => {
+            const x = xAt(i);
+            const bull = d.close >= d.open;
+            ctx.strokeStyle = bull ? successColor : errorColor;
+            ctx.fillStyle = bull ? successColor : errorColor;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x, yAt(d.high));
+            ctx.lineTo(x, yAt(d.low));
+            ctx.stroke();
+
+            const top = yAt(Math.max(d.open, d.close));
+            const bot = yAt(Math.min(d.open, d.close));
+            ctx.fillRect(x - cw / 2, top, cw, Math.max(1.5, bot - top));
+          });
+        }
+
+        // X Axis Labels
+        ctx.fillStyle = textColor;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const tfUnits = { '1H': 'د', '24H': 'س', '7D': 'ي', '30D': 'ي', '1Y': 'ش' };
+        const unit = tfUnits[state.timeframe] || '';
+        const xTicks = [0, Math.floor(series.length / 3), Math.floor((series.length * 2) / 3), series.length - 1];
+        xTicks.forEach(idx => {
+          const x = xAt(idx);
+          const lbl = idx === series.length - 1 ? 'الآن' : `-${Math.round(((series.length - 1 - idx) / series.length) * (state.timeframe === '1H' ? 60 : state.timeframe === '24H' ? 24 : state.timeframe === '7D' ? 7 : state.timeframe === '30D' ? 30 : 12))}${unit}`;
+          ctx.fillText(lbl, x, padTop + plotH + 8);
+        });
+
+        // Hover crosshair
+        if (state.chartHoverIdx >= 0 && state.chartHoverIdx < series.length) {
+          const d = series[state.chartHoverIdx];
+          const hx = xAt(state.chartHoverIdx);
+          const hy = yAt(d.close);
+          ctx.strokeStyle = textColor;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, padTop);
+          ctx.lineTo(hx, padTop + plotH);
+          ctx.moveTo(padLeft, hy);
+          ctx.lineTo(w - padRight, hy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+          ctx.fillStyle = strokeColor;
+          ctx.fill();
+          ctx.strokeStyle = fgColor;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const tip = document.getElementById('chartTooltip');
+          tip.classList.remove('hidden');
+          if (state.chartType === 'candle') {
+            tip.innerHTML = `
+              <div class="font-semibold">${formatPrice(d.close)}</div>
+              <div class="text-[var(--muted-foreground)]">O: ${formatPrice(d.open)} | H: ${formatPrice(d.high)}</div>
+              <div class="text-[var(--muted-foreground)]">L: ${formatPrice(d.low)} | C: ${formatPrice(d.close)}</div>
+            `;
+          } else {
+            tip.innerHTML = `<div class="font-semibold">${formatPrice(d.close)}</div>`;
+          }
+        } else {
+          document.getElementById('chartTooltip').classList.add('hidden');
+        }
+      }
+
+      function getFilteredSortedCoins() {
+        const q = state.search.trim().toLowerCase();
+        let list = coins.filter(c => {
+          const matchCat = state.category === 'all' || c.category === state.category;
+          const matchQ = !q || c.nameAr.includes(q) || c.nameEn.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        list.sort((a, b) => (a[state.sortKey] - b[state.sortKey]) * dir);
+        return list;
+      }
+
+      function renderMarketTable() {
+        document.querySelectorAll('.cat-chip').forEach(btn => {
+          const act = btn.dataset.cat === state.category;
+          btn.className = `cat-chip shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            act
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+          }`;
+        });
+
+        const list = getFilteredSortedCoins();
+        const tbody = document.getElementById('marketTableBody');
+        document.getElementById('emptyMarketState').classList.toggle('hidden', list.length > 0);
+
+        tbody.innerHTML = list.map(c => {
+          const fav = state.watchlist.includes(c.id);
+          const selected = c.id === state.selectedCoinId;
+          return `
+            <tr data-row-coin="${c.id}" class="cursor-pointer row-item transition-colors ${c.flash} ${selected ? 'row-selected' : ''}">
+              <td class="py-3 px-3 text-center">
+                <button type="button" data-fav="${c.id}" class="p-1 text-[var(--muted-foreground)] hover:text-[var(--warning)] transition-colors" aria-label="تبديل المفضلة">${starSvg(fav)}</button>
+              </td>
+              <td class="py-3 px-3 text-xs text-[var(--muted-foreground)] tabular-nums">${c.rank}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="${coinBadgeStyle(c)}">${c.glyph}</div>
+                  <div>
+                    <div class="font-semibold text-sm leading-tight">${c.nameAr}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${c.symbol} · ${CATEGORY_LABELS[c.category]}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-left font-semibold tabular-nums" dir="ltr">${formatPrice(c.price)}</td>
+              <td class="py-3 px-3 text-left text-xs font-semibold tabular-nums ${pctClass(c.change1h)}" dir="ltr">${formatPct(c.change1h)}</td>
+              <td class="py-3 px-3 text-left text-xs font-semibold tabular-nums ${pctClass(c.change24h)}" dir="ltr">${formatPct(c.change24h)}</td>
+              <td class="py-3 px-3 text-left text-xs font-semibold tabular-nums ${pctClass(c.change7d)}" dir="ltr">${formatPct(c.change7d)}</td>
+              <td class="py-3 px-3 text-left text-xs tabular-nums" dir="ltr">${formatCompact(c.mcap)}</td>
+              <td class="py-3 px-3 text-left text-xs text-[var(--muted-foreground)] tabular-nums" dir="ltr">${formatCompact(c.vol24h)}</td>
+              <td class="py-3 px-3 text-center">${sparklineSvg(c)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      function renderWatchlist() {
+        const list = coins.filter(c => state.watchlist.includes(c.id));
+        const grid = document.getElementById('watchlistGrid');
+        document.getElementById('emptyWatchlistState').classList.toggle('hidden', list.length > 0);
+        grid.innerHTML = list.map(c => `
+          <article data-watch-card="${c.id}" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 cursor-pointer hover:border-[var(--primary)] transition-colors ${c.flash}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style="${coinBadgeStyle(c)}">${c.glyph}</div>
+                <div>
+                  <h3 class="text-sm font-bold leading-tight">${c.nameAr}</h3>
+                  <span class="text-xs text-[var(--muted-foreground)]" dir="ltr">${c.symbol}</span>
+                </div>
+              </div>
+              <button type="button" data-fav="${c.id}" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]" aria-label="إزالة من المفضلة">${starSvg(true)}</button>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <div dir="ltr">
+                <div class="text-lg font-bold tabular-nums">${formatPrice(c.price)}</div>
+                <div class="text-xs font-semibold tabular-nums ${pctClass(c.change24h)}">${formatPct(c.change24h)} (24h)</div>
+              </div>
+              ${sparklineSvg(c)}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderPortfolio() {
+        let totalVal = 0;
+        let totalCost = 0;
+        let best = null;
+
+        const rows = state.portfolio.map(h => {
+          const c = getCoin(h.coinId);
+          if (!c) return null;
+          const val = h.amount * c.price;
+          const cost = h.amount * h.buyPrice;
+          const pnl = val - cost;
+          const pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
+          totalVal += val;
+          totalCost += cost;
+          if (!best || pnlPct > best.pnlPct) best = { coin: c, pnlPct };
+          return { ...h, coin: c, val, pnl, pnlPct };
+        }).filter(Boolean);
+
+        const totalPnl = totalVal - totalCost;
+        const totalPnlPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+        document.getElementById('pfTotalValue').textContent = formatPrice(totalVal);
+        const pnlEl = document.getElementById('pfTotalPnl');
+        pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}${formatPrice(totalPnl)}`;
+        pnlEl.className = `text-xl font-bold tabular-nums ${pctClass(totalPnl)}`;
+        const pctEl = document.getElementById('pfTotalPnlPct');
+        pctEl.textContent = formatPct(totalPnlPct);
+        pctEl.className = `text-xs font-semibold tabular-nums ${pctClass(totalPnlPct)}`;
+        document.getElementById('pfBestAsset').innerHTML = best
+          ? `<span>${best.coin.nameAr}</span> <span class="text-xs font-semibold tabular-nums ${pctClass(best.pnlPct)}" dir="ltr">${formatPct(best.pnlPct)}</span>`
+          : '—';
+
+        const tbody = document.getElementById('portfolioTableBody');
+        document.getElementById('emptyPortfolioState').classList.toggle('hidden', rows.length > 0);
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="${coinBadgeStyle(r.coin)}">${r.coin.glyph}</div>
+                <div>
+                  <div class="font-semibold text-sm leading-tight">${r.coin.nameAr}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${r.coin.symbol}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-left tabular-nums text-xs" dir="ltr">${r.amount.toLocaleString('en-US', { maximumFractionDigits: 6 })}</td>
+            <td class="py-3 px-3 text-left tabular-nums text-xs" dir="ltr">${formatPrice(r.buyPrice)}</td>
+            <td class="py-3 px-3 text-left tabular-nums font-semibold text-xs" dir="ltr">${formatPrice(r.val)}</td>
+            <td class="py-3 px-3 text-left tabular-nums text-xs font-semibold ${pctClass(r.pnl)}" dir="ltr">
+              ${r.pnl >= 0 ? '+' : ''}${formatPrice(r.pnl)} (${formatPct(r.pnlPct)})
+            </td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" data-del-holding="${r.id}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)] transition-colors" aria-label="حذف">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        drawDonutChart(rows, totalVal);
+      }
+
+      function drawDonutChart(rows, totalVal) {
+        const canvas = document.getElementById('donutChart');
+        const legend = document.getElementById('donutLegend');
+        if (!canvas || canvas.offsetParent === null) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const size = 192;
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2, cy = size / 2, r = 72, thickness = 24;
+        if (!rows.length || totalVal <= 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = getCssVar('--secondary', '#e2e8f0');
+          ctx.lineWidth = thickness;
+          ctx.stroke();
+          legend.innerHTML = '';
+          return;
+        }
+
+        const palette = [
+          getCssVar('--chart-1', '#2563eb'),
+          getCssVar('--chart-2', '#10b981'),
+          getCssVar('--chart-3', '#f59e0b'),
+          getCssVar('--chart-4', '#ef4444'),
+          getCssVar('--chart-5', '#06b6d4'),
+          getCssVar('--chart-6', '#ec4899')
+        ];
+
+        const grouped = [...rows].sort((a, b) => b.val - a.val);
+        let angle = -Math.PI / 2;
+        const legendItems = [];
+
+        grouped.forEach((row, i) => {
+          const share = row.val / totalVal;
+          const sweep = share * Math.PI * 2;
+          const col = palette[i % palette.length];
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, angle, angle + sweep);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = thickness;
+          ctx.stroke();
+          angle += sweep;
+          legendItems.push(`
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+                <span class="truncate">${row.coin.nameAr}</span>
+              </div>
+              <span class="font-semibold tabular-nums shrink-0" dir="ltr">${(share * 100).toFixed(1)}%</span>
+            </div>`);
+        });
+
+        ctx.fillStyle = getCssVar('--foreground', '#0f172a');
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${rows.length} أصول`, cx, cy);
+
+        legend.innerHTML = legendItems.join('');
+      }
+
+      function renderAlerts() {
+        document.getElementById('alertCurrencyUnit').textContent = state.currency;
+        const listEl = document.getElementById('alertsList');
+        document.getElementById('emptyAlertsState').classList.toggle('hidden', state.alerts.length > 0);
+        listEl.innerHTML = state.alerts.map(a => {
+          const c = getCoin(a.coinId);
+          if (!c) return '';
+          const condText = a.condition === 'above' ? 'يرتفع فوق' : 'ينخفض دون';
+          const statusBadge = a.triggered
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium badge-success">تم التنفيذ</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--muted-foreground)]">نشط</span>`;
+          return `
+            <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="${coinBadgeStyle(c)}">${c.glyph}</div>
+                <div>
+                  <div class="text-sm font-semibold">${c.nameAr} <span class="text-xs text-[var(--muted-foreground)]" dir="ltr">(${c.symbol})</span></div>
+                  <div class="text-xs text-[var(--muted-foreground)]">
+                    عندما ${condText} <span class="font-semibold text-[var(--foreground)] tabular-nums" dir="ltr">${formatPrice(a.targetUsd)}</span>
+                    · السعر الحالي: <span class="tabular-nums" dir="ltr">${formatPrice(c.price)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${statusBadge}
+                <button type="button" data-del-alert="${a.id}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--secondary)] transition-colors" aria-label="حذف التنبيه">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function getUnitUsdValue(code) {
+        if (code === 'USD') return 1;
+        if (code === 'EUR') return 1 / FX_RATES.EUR.rate;
+        if (code === 'MAD') return 1 / FX_RATES.MAD.rate;
+        const c = getCoin(code);
+        return c ? c.price : 1;
+      }
+
+      function renderConverter() {
+        const amt = parseFloat(document.getElementById('convAmount').value) || 0;
+        const from = document.getElementById('convFrom').value;
+        const to = document.getElementById('convTo').value;
+        const fromUsd = getUnitUsdValue(from);
+        const toUsd = getUnitUsdValue(to);
+        const rate = fromUsd / toUsd;
+        const result = amt * rate;
+
+        const fmtOut = (n) => {
+          if (n >= 1000) return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+          if (n >= 1) return n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+          return n.toLocaleString('en-US', { maximumFractionDigits: 6 });
+        };
+
+        document.getElementById('convResult').textContent = fmtOut(result);
+        document.getElementById('convRateText').textContent = `1 ${from.toUpperCase()} = ${fmtOut(rate)} ${to.toUpperCase()}`;
+      }
+
+      function populateSelects() {
+        const coinOptions = coins.map(c => `<option value="${c.id}">${c.nameAr} (${c.symbol})</option>`).join('');
+        document.getElementById('alertCoin').innerHTML = coinOptions;
+        document.getElementById('holdCoin').innerHTML = coinOptions;
+
+        const convOptions = [
+          `<optgroup label="العملات الرقمية">${coins.map(c => `<option value="${c.id}">${c.nameAr} (${c.symbol})</option>`).join('')}</optgroup>`,
+          `<optgroup label="العملات التقليدية">
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="EUR">يورو (EUR)</option>
+            <option value="MAD">درهم مغربي (MAD)</option>
+          </optgroup>`
+        ].join('');
+        document.getElementById('convFrom').innerHTML = convOptions;
+        document.getElementById('convTo').innerHTML = convOptions;
+        document.getElementById('convFrom').value = 'btc';
+        document.getElementById('convTo').value = 'MAD';
+      }
+
+      function openCoinModal(coinId) {
+        const c = getCoin(coinId);
+        if (!c) return;
+        state.modalCoinId = coinId;
+        const icon = document.getElementById('modalCoinIcon');
+        icon.setAttribute('style', coinBadgeStyle(c));
+        icon.textContent = c.glyph;
+        document.getElementById('modalCoinTitle').textContent = c.nameAr;
+        document.getElementById('modalCoinSymbol').textContent = `${c.nameEn} · ${c.symbol}`;
+        document.getElementById('modalCoinRank').textContent = `الترتيب #${c.rank}`;
+        document.getElementById('modalCoinPrice').textContent = formatPrice(c.price);
+        const ch = document.getElementById('modalCoinChange');
+        ch.textContent = `${formatPct(c.change24h)} (24h)`;
+        ch.className = `text-sm font-semibold tabular-nums ${pctClass(c.change24h)}`;
+        document.getElementById('modalMcap').textContent = formatCompact(c.mcap);
+        document.getElementById('modalVol').textContent = formatCompact(c.vol24h);
+        const h1 = document.getElementById('modal1h');
+        h1.textContent = formatPct(c.change1h);
+        h1.className = `font-semibold text-sm tabular-nums mt-0.5 ${pctClass(c.change1h)}`;
+        const d7 = document.getElementById('modal7d');
+        d7.textContent = formatPct(c.change7d);
+        d7.className = `font-semibold text-sm tabular-nums mt-0.5 ${pctClass(c.change7d)}`;
+
+        const supplyWrap = document.getElementById('modalSupplyWrap');
+        if (c.maxSupply) {
+          supplyWrap.classList.remove('hidden');
+          const pct = Math.min(100, (c.supply / c.maxSupply) * 100);
+          document.getElementById('modalSupplyText').textContent = `${(c.supply / 1e6).toFixed(1)}M / ${(c.maxSupply / 1e6).toFixed(1)}M (${pct.toFixed(0)}%)`;
+          document.getElementById('modalSupplyBar').style.width = `${pct.toFixed(1)}%`;
+        } else {
+          supplyWrap.classList.remove('hidden');
+          document.getElementById('modalSupplyText').textContent = `${(c.supply / 1e6).toFixed(1)}M (غير محدود)`;
+          document.getElementById('modalSupplyBar').style.width = '100%';
+        }
+
+        const isFav = state.watchlist.includes(c.id);
+        document.getElementById('modalFavBtn').textContent = isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة';
+        document.getElementById('detailModal').classList.remove('hidden');
+      }
+
+      function toggleFavorite(coinId) {
+        const idx = state.watchlist.indexOf(coinId);
+        const c = getCoin(coinId);
+        if (idx >= 0) {
+          state.watchlist.splice(idx, 1);
+          showToast(`تمت إزالة ${c.nameAr} من المفضلة`);
+        } else {
+          state.watchlist.push(coinId);
+          showToast(`تمت إضافة ${c.nameAr} إلى المفضلة`, 'success');
+        }
+        saveLS('mirsad_watchlist', state.watchlist);
+        renderTabs();
+        renderChartHeaderAndStats();
+        renderMarketTable();
+        if (state.activeTab === 'watchlist') renderWatchlist();
+        if (state.modalCoinId === coinId) {
+          document.getElementById('modalFavBtn').textContent = state.watchlist.includes(coinId) ? 'إزالة من المفضلة' : 'إضافة للمفضلة';
+        }
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderKpis();
+        renderMovers();
+        renderChartHeaderAndStats();
+        drawMainChart();
+        renderMarketTable();
+        if (state.activeTab === 'watchlist') renderWatchlist();
+        if (state.activeTab === 'portfolio') renderPortfolio();
+        if (state.activeTab === 'alerts') renderAlerts();
+        if (state.activeTab === 'converter') renderConverter();
+      }
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('lastUpdatedText').textContent = now.toTimeString().slice(0, 8);
+      }
+
+      // ============================
+      // Live Simulated Tick Engine
+      // ============================
+      function simulateTick() {
+        if (!state.isLive) return;
+        coins.forEach(c => {
+          const deltaPct = (Math.random() - 0.495) * 0.65; // realistic small tick
+          const oldPrice = c.price;
+          c.price = Math.max(oldPrice * 0.5, oldPrice * (1 + deltaPct / 100));
+          c.mcap = c.price * c.supply;
+          c.change1h += deltaPct * 0.35;
+          c.change24h += deltaPct * 0.6;
+          c.change7d += deltaPct * 0.25;
+          c.vol24h *= (1 + (Math.random() - 0.5) * 0.008);
+          c.flash = c.price >= oldPrice ? 'flash-up' : 'flash-down';
+
+          // Update latest candle close in each timeframe
+          Object.values(c.history).forEach(series => {
+            const last = series[series.length - 1];
+            last.close = c.price;
+            if (c.price > last.high) last.high = c.price;
+            if (c.price < last.low) last.low = c.price;
+          });
+
+          // Check alerts
+          state.alerts.forEach(a => {
+            if (!a.triggered && a.coinId === c.id) {
+              const hit = (a.condition === 'above' && c.price >= a.targetUsd) ||
+                          (a.condition === 'below' && c.price <= a.targetUsd);
+              if (hit) {
+                a.triggered = true;
+                saveLS('mirsad_alerts', state.alerts);
+                showToast(`تنبيه سعر: وصلت ${c.nameAr} إلى ${formatPrice(c.price)}!`, 'warning');
+              }
+            }
+          });
+        });
+
+        updateClock();
+        renderAll();
+        setTimeout(() => coins.forEach(c => c.flash = ''), 950);
+      }
+
+      // ============================
+      // Event Listeners
+      // ============================
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      document.getElementById('goMarketsFromWatchlist').addEventListener('click', () => {
+        state.activeTab = 'markets';
+        renderAll();
+      });
+
+      document.getElementById('currencySelect').value = state.currency;
+      document.getElementById('currencySelect').addEventListener('change', (e) => {
+        state.currency = e.target.value;
+        saveLS('mirsad_currency', state.currency);
+        renderAll();
+      });
+
+      document.getElementById('toggleLiveBtn').addEventListener('click', () => {
+        state.isLive = !state.isLive;
+        const btn = document.getElementById('toggleLiveBtn');
+        btn.setAttribute('aria-pressed', String(state.isLive));
+        document.getElementById('liveDot').className = `w-2 h-2 rounded-full ${state.isLive ? 'bg-[var(--success)]' : 'bg-[var(--muted-foreground)]'}`;
+        document.getElementById('liveLabel').textContent = state.isLive ? 'تحديث مباشر' : 'متوقف مؤقتاً';
+        showToast(state.isLive ? 'تم تشغيل التحديث المباشر' : 'تم إيقاف التحديث المباشر مؤقتاً');
+      });
+
+      document.getElementById('chartTypeLine').addEventListener('click', () => {
+        state.chartType = 'line';
+        renderChartHeaderAndStats();
+        drawMainChart();
+      });
+      document.getElementById('chartTypeCandle').addEventListener('click', () => {
+        state.chartType = 'candle';
+        renderChartHeaderAndStats();
+        drawMainChart();
+      });
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeframe = btn.dataset.tf;
+          renderChartHeaderAndStats();
+          drawMainChart();
+        });
+      });
+
+      document.getElementById('chartFavBtn').addEventListener('click', () => {
+        toggleFavorite(state.selectedCoinId);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderMarketTable();
+      });
+
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderMarketTable();
+        });
+      });
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else {
+            state.sortKey = key;
+            state.sortDir = key === 'rank' ? 'asc' : 'desc';
+          }
+          renderMarketTable();
+        });
+      });
+
+      // Delegated clicks for tables, movers, watchlist, portfolio, alerts
+      document.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-fav]');
+        if (favBtn) {
+          e.stopPropagation();
+          toggleFavorite(favBtn.dataset.fav);
+          return;
+        }
+        const moverBtn = e.target.closest('[data-select-coin]');
+        if (moverBtn) {
+          state.selectedCoinId = moverBtn.dataset.selectCoin;
+          renderChartHeaderAndStats();
+          drawMainChart();
+          renderMarketTable();
+          return;
+        }
+        const row = e.target.closest('[data-row-coin]');
+        if (row) {
+          state.selectedCoinId = row.dataset.rowCoin;
+          renderChartHeaderAndStats();
+          drawMainChart();
+          renderMarketTable();
+          openCoinModal(row.dataset.rowCoin);
+          return;
+        }
+        const watchCard = e.target.closest('[data-watch-card]');
+        if (watchCard) {
+          openCoinModal(watchCard.dataset.watchCard);
+          return;
+        }
+        const delHold = e.target.closest('[data-del-holding]');
+        if (delHold) {
+          state.portfolio = state.portfolio.filter(h => h.id !== delHold.dataset.delHolding);
+          saveLS('mirsad_portfolio', state.portfolio);
+          renderPortfolio();
+          showToast('تم حذف الأصل من المحفظة');
+          return;
+        }
+        const delAlert = e.target.closest('[data-del-alert]');
+        if (delAlert) {
+          state.alerts = state.alerts.filter(a => a.id !== delAlert.dataset.delAlert);
+          saveLS('mirsad_alerts', state.alerts);
+          renderAlerts();
+          renderTabs();
+          showToast('تم حذف التنبيه');
+          return;
+        }
+      });
+
+      // Canvas hover interaction
+      const mainCanvas = document.getElementById('mainChart');
+      mainCanvas.addEventListener('mousemove', (e) => {
+        const coin = getCoin(state.selectedCoinId);
+        if (!coin) return;
+        const series = coin.history[state.timeframe];
+        const rect = mainCanvas.getBoundingClientRect();
+        const padLeft = 10, padRight = 64;
+        const x = e.clientX - rect.left;
+        const plotW = rect.width - padLeft - padRight;
+        if (x < padLeft || x > rect.width - padRight) {
+          state.chartHoverIdx = -1;
+        } else {
+          const ratio = (x - padLeft) / plotW;
+          state.chartHoverIdx = Math.max(0, Math.min(series.length - 1, Math.round(ratio * (series.length - 1))));
+        }
+        drawMainChart();
+      });
+      mainCanvas.addEventListener('mouseleave', () => {
+        state.chartHoverIdx = -1;
+        drawMainChart();
+      });
+
+      // Coin Detail Modal
+      document.getElementById('closeDetailModal').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.add('hidden');
+      });
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.add('hidden');
+      });
+      document.getElementById('modalViewChartBtn').addEventListener('click', () => {
+        state.selectedCoinId = state.modalCoinId;
+        state.activeTab = 'markets';
+        document.getElementById('detailModal').classList.add('hidden');
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('modalAddAlertBtn').addEventListener('click', () => {
+        const cid = state.modalCoinId;
+        const c = getCoin(cid);
+        document.getElementById('detailModal').classList.add('hidden');
+        state.activeTab = 'alerts';
+        renderAll();
+        document.getElementById('alertCoin').value = cid;
+        document.getElementById('alertTarget').value = (c.price * FX_RATES[state.currency].rate * 1.02).toFixed(2);
+      });
+      document.getElementById('modalFavBtn').addEventListener('click', () => {
+        if (state.modalCoinId) toggleFavorite(state.modalCoinId);
+      });
+
+      // Holding Modal
+      document.getElementById('openAddHoldingBtn').addEventListener('click', () => {
+        const cid = document.getElementById('holdCoin').value || 'btc';
+        document.getElementById('holdBuyPrice').value = getCoin(cid).price.toFixed(2);
+        document.getElementById('holdingModal').classList.remove('hidden');
+      });
+      document.getElementById('holdCoin').addEventListener('change', (e) => {
+        const c = getCoin(e.target.value);
+        if (c) document.getElementById('holdBuyPrice').value = c.price.toFixed(c.price < 1 ? 4 : 2);
+      });
+      const closeHold = () => document.getElementById('holdingModal').classList.add('hidden');
+      document.getElementById('closeHoldingModal').addEventListener('click', closeHold);
+      document.getElementById('cancelHoldingBtn').addEventListener('click', closeHold);
+      document.getElementById('holdingModal').addEventListener('click', (e) => {
+        if (e.target.id === 'holdingModal') closeHold();
+      });
+      document.getElementById('holdingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const coinId = document.getElementById('holdCoin').value;
+        const amount = parseFloat(document.getElementById('holdAmount').value);
+        const buyPrice = parseFloat(document.getElementById('holdBuyPrice').value);
+        if (!(amount > 0) || !(buyPrice >= 0)) return;
+        state.portfolio.push({ id: `h_${Date.now()}`, coinId, amount, buyPrice });
+        saveLS('mirsad_portfolio', state.portfolio);
+        closeHold();
+        document.getElementById('holdingForm').reset();
+        renderPortfolio();
+        showToast('تمت إضافة الأصل إلى المحفظة بنجاح', 'success');
+      });
+
+      // Alert Form
+      document.getElementById('alertForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const coinId = document.getElementById('alertCoin').value;
+        const condition = document.getElementById('alertCondition').value;
+        const inputVal = parseFloat(document.getElementById('alertTarget').value);
+        if (!(inputVal > 0)) return;
+        const targetUsd = inputVal / FX_RATES[state.currency].rate;
+        state.alerts.unshift({ id: `a_${Date.now()}`, coinId, condition, targetUsd, triggered: false });
+        saveLS('mirsad_alerts', state.alerts);
+        document.getElementById('alertTarget').value = '';
+        renderAlerts();
+        renderTabs();
+        showToast('تم إنشاء التنبيه بنجاح', 'success');
+      });
+
+      // Converter Events
+      document.getElementById('convAmount').addEventListener('input', renderConverter);
+      document.getElementById('convFrom').addEventListener('change', renderConverter);
+      document.getElementById('convTo').addEventListener('change', renderConverter);
+      document.getElementById('convSwapBtn').addEventListener('click', () => {
+        const f = document.getElementById('convFrom');
+        const t = document.getElementById('convTo');
+        const tmp = f.value;
+        f.value = t.value;
+        t.value = tmp;
+        renderConverter();
+      });
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('convAmount').value = btn.dataset.preset;
+          renderConverter();
+        });
+      });
+
+      // Resize & Live Theme Sync
+      window.addEventListener('resize', () => {
+        drawMainChart();
+        if (state.activeTab === 'portfolio') renderPortfolio();
+      });
+      window.addEventListener('themechange', () => {
+        drawMainChart();
+        if (state.activeTab === 'portfolio') renderPortfolio();
+      });
+
+      // Theme Toggle
+      function syncThemeIcons() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+      }
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('mirsad_theme', next); } catch {}
+        syncThemeIcons();
+        window.dispatchEvent(new Event('themechange'));
+      });
+      syncThemeIcons();
+
+      // Boot
+      populateSelects();
+      updateClock();
+      renderAll();
+      setInterval(simulateTick, 2500);
+    })();
+  </script>
+</body>
+</html>
